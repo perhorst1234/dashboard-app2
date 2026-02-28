@@ -1,0 +1,111 @@
+logging:
+  level: INFO
+  file: companion.log
+
+serial:
+  # Optional manual override, e.g. COM6
+  port: null
+  baudrate: 115200
+  read_timeout_seconds: 0.25
+  reconnect_interval_seconds: 2
+  # Optional USB VID/PID matching (decimal values)
+  preferred_vid: null
+  preferred_pid: null
+
+mqtt:
+  host: 192.168.1.20
+  port: 1883
+  username: dashboard
+  password: change-me
+  keepalive: 30
+  tls:
+    enabled: false
+
+obs:
+  enabled: true
+  host: 127.0.0.1
+  port: 4455
+  password: change-me
+  reconnect_interval_seconds: 5
+
+audio:
+  microphone_device_name: "USB Mic"
+  slider_mappings:
+    - target: master
+      invert: false
+      min_delta: 8
+      rate_limit_ms: 40
+    - target: foreground_app
+      invert: false
+      min_delta: 8
+      rate_limit_ms: 40
+    - target: process
+      process_name: Discord.exe
+      invert: false
+      min_delta: 8
+      rate_limit_ms: 40
+    - target: process
+      process_name: Spotify.exe
+      invert: false
+      min_delta: 8
+      rate_limit_ms: 40
+
+buttons:
+  mappings:
+    - index: 0
+      action: mic_toggle
+      debounce_ms: 200
+      trigger_on: 10001
+      params:
+        device_name: "USB Mic"
+
+    - index: 1
+      action: obs_hotkey
+      debounce_ms: 200
+      trigger_on: 10001
+      params:
+        hotkey_name: START_STOP_STREAM
+
+    - index: 2
+      action: mqtt_publish
+      debounce_ms: 200
+      trigger_on: 10001
+      params:
+        topic: home/desk/light
+        payload: toggle
+        qos: 1
+        retain: false
+
+    - index: 3
+      action: custom_command
+      debounce_ms: 250
+      trigger_on: 10001
+      params:
+        shell: true
+        command: "start https://open.spotify.com"
+
+    - index: 4
+      action: audio_output_switch
+      debounce_ms: 300
+      trigger_on: 10001
+      params:
+        # Example: point this to your own switch script/tool
+        command: "powershell -ExecutionPolicy Bypass -File .\\scripts\\switch_output.ps1"
+
+    - index: 5
+      action: spatial_audio_toggle
+      debounce_ms: 300
+      trigger_on: 10001
+      params:
+        command: "powershell -ExecutionPolicy Bypass -File .\\scripts\\toggle_spatial.ps1"
+
+    - index: 6
+      action: wake_on_lan
+      debounce_ms: 500
+      trigger_on: 10001
+      params:
+        mac: "AA:BB:CC:DD:EE:FF"
+        port: 9
+
+tray:
+  enabled: true
